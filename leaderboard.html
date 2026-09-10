@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+</head>
+<body>
+
+  <!-- Navbar -->
+    <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:32px;width:auto;display:block;"> <span>GIIT Quiz</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="categories.html"><span data-icon="book"></span> Categories</a>
+        <a href="mixed-quiz.html"><span data-icon="brain"></span> Mixed Quiz</a>
+        <a href="leaderboard.html" class="active"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); if(window.hydratePageIcons) hydratePageIcons();" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="categories-page">
+    <div class="container">
+      <div class="categories-header fade-in">
+        <h1><span data-icon="trophy"></span> Leaderboard</h1>
+        <p>Top performers across all categories</p>
+      </div>
+
+      <!-- Filter -->
+      <div style="text-align:center;margin-bottom:32px;">
+        <select class="form-control" id="lb-filter" onchange="loadLeaderboard()" style="display:inline-block;width:auto;min-width:200px;">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div style="max-width:700px;margin:0 auto;">
+        <div id="podium" class="flex-center gap-3" style="margin-bottom:32px;flex-wrap:wrap;"></div>
+        <div class="leaderboard-list" id="leaderboard-list">
+          <div class="card text-center" style="padding:48px;">
+            <div class="spinner" style="margin:0 auto 16px;"></div>
+            <p style="color:var(--text-muted);">Loading leaderboard...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p><span data-icon="brain"></span> GIIT Quiz CBT Platform &copy; 2025</p>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      setTimeout(function(){ try{ if(window.Auth&&Auth.updateNavbar) Auth.updateNavbar(); if(window.Utils&&Utils.hydrateIcons) Utils.hydrateIcons(document);}catch(e){} }, 400);
+      try {
+        var catSnap = await db.collection('categories').get();
+        var filter = document.getElementById('lb-filter');
+        catSnap.forEach(function(doc) {
+          var cat = doc.data();
+          var opt = document.createElement('option');
+          opt.value = cat.name;
+          opt.textContent = (cat.icon ? (String(cat.icon) + ' ') : '') + cat.name;
+          filter.appendChild(opt);
+        });
+      } catch(e) {}
+
+      await loadLeaderboard();
+    });
+
+    async function loadLeaderboard() {
+      var list = document.getElementById('leaderboard-list');
+      var podium = document.getElementById('podium');
+      var filterCat = document.getElementById('lb-filter').value;
+
+      try {
+        // Fetch ALL submissions (no orderBy — avoids index requirement)
+        var snapshot = await db.collection('submissions').get();
+
+        var entries = [];
+        snapshot.forEach(function(doc) {
+          var data = doc.data();
+          if (filterCat && data.category !== filterCat) return;
+          entries.push(data);
+        });
+
+        // Keep best score per user per category
+        var bestScores = {};
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          var key = (e.userId || 'anon') + '_' + (e.category || '');
+          if (!bestScores[key] || e.percentage > bestScores[key].percentage) {
+            bestScores[key] = e;
+          }
+        }
+
+        // Sort by percentage descending
+        entries = Object.values(bestScores);
+        entries.sort(function(a, b) { return b.percentage - a.percentage; });
+
+        if (entries.length === 0) {
+          podium.innerHTML = '';
+          list.innerHTML =
+            '<div class="card text-center" style="padding:48px;">' +
+              '<p style="font-size:48px;margin-bottom:12px;"><span data-icon="trophy"></span></p>' +
+              '<p style="color:var(--text-muted);">No submissions yet. Be the first!</p>' +
+              '<a href="categories.html" class="btn btn-primary" style="margin-top:16px;">Take a Quiz</a>' +
+            '</div>';
+          return;
+        }
+
+        // Top 3 podium
+        var top3 = entries.slice(0, 3);
+        var medals = ['', '', ''];
+        var rankClasses = ['gold', 'silver', 'bronze'];
+
+        var podiumHtml = '';
+        for (var p = 0; p < top3.length; p++) {
+          var t = top3[p];
+          podiumHtml +=
+            '<div class="card text-center" style="padding:24px 20px;min-width:160px;' + (p === 0 ? 'transform:scale(1.05);' : '') + '">' +
+              '<div style="font-size:40px;margin-bottom:8px;">' + medals[p] + '</div>' +
+              '<div style="font-weight:700;font-size:16px;"><a href="public-profile.html?id=' + (t.userId||'') + '" style="color:inherit;text-decoration:none;">' + Utils.escapeHtml(t.userName || 'Unknown') + '</a></div>' +
+              '<div style="font-size:13px;color:var(--text-muted);">' + Utils.escapeHtml(t.category || '') + '</div>' +
+              '<div style="font-size:28px;font-weight:800;color:var(--primary);margin-top:8px;">' + t.percentage + '%</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">' + t.score + '/' + t.total + '</div>' +
+            '</div>';
+        }
+        podium.innerHTML = podiumHtml;
+
+        // Full list
+        var listHtml = '';
+        for (var j = 0; j < entries.length; j++) {
+          var en = entries[j];
+          var rankClass = j < 3 ? rankClasses[j] : '';
+          var rankText = j < 3 ? medals[j] : '#' + (j + 1);
+          listHtml +=
+            '<div class="leaderboard-item fade-in" style="cursor:pointer;animation-delay:' + (j * 0.05) + 's;">' +
+              '<div class="rank ' + rankClass + '">' + rankText + '</div>' +
+              '<div class="user-info">' +
+                '<div class="name"><a href="public-profile.html?id=' + (en.userId||'') + '" style="color:inherit;text-decoration:none;">' + Utils.escapeHtml(en.userName || 'Unknown') + '</a></div>' +
+                '<div class="category">' + Utils.escapeHtml(en.category || '') + ' · Grade: ' + (en.grade || 'N/A') + '</div>' +
+              '</div>' +
+              '<div class="score">' + en.percentage + '%</div>' +
+            '</div>';
+        }
+        list.innerHTML = listHtml;
+
+      } catch (error) {
+        console.error('Leaderboard error:', error);
+        list.innerHTML =
+          '<div class="card text-center" style="padding:48px;">' +
+            '<p>Error loading leaderboard. Please try again.</p>' +
+            '<button class="btn btn-primary" style="margin-top:12px;" onclick="loadLeaderboard()"><span data-icon="refresh"></span> Retry</button>' +
+          '</div>';
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runHydrate() {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          var nodes = document.querySelectorAll('[data-icon]');
+          for (var i=0;i<nodes.length;i++) {
+            var n = nodes[i].getAttribute('data-icon');
+            if (n) nodes[i].innerHTML = Utils.icon(n, 18);
+          }
+        }
+      }
+      runHydrate();
+      // auth may rebuild navbar shortly after
+      setTimeout(runHydrate, 400);
+      setTimeout(runHydrate, 1200);
+    });
+  </script>
+
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+</body>
+</html>

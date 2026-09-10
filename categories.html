@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+</head>
+<body>
+
+  <!-- Navbar -->
+    <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:32px;width:auto;display:block;"> <span>GIIT Quiz</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="categories.html" class="active"><span data-icon="book"></span> Categories</a>
+        <a href="mixed-quiz.html"><span data-icon="brain"></span> Mixed Quiz</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); if(window.hydratePageIcons) hydratePageIcons();" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Categories -->
+  <section class="categories-page">
+    <div class="container">
+      <div class="categories-header fade-in">
+        <h1><span data-icon="book"></span> Choose a Category</h1>
+        <p>Select a quiz category to test your knowledge. Each quiz is timed!</p>
+      </div>
+
+      <div class="card mixed-banner">
+        <div class="mixed-banner-text">
+          <strong><span data-icon="brain"></span> Mixed Random Quiz</strong>
+          <div class="text-sm text-muted">Random questions from HTML, CSS, JavaScript &amp; React</div>
+        </div>
+        <a class="btn btn-primary btn-round" href="mixed-quiz.html">Start Mixed Quiz</a>
+      </div>
+
+
+      <div class="categories-grid" id="categories-grid">
+        <!-- Loading -->
+        <div class="card text-center" style="grid-column:1/-1;padding:60px;">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          <p style="color:var(--text-muted);">Loading categories...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p><span data-icon="brain"></span> GIIT Quiz CBT Platform &copy; 2025. Built by Feranmi</p>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadCategories();
+    });
+
+    async function loadCategories() {
+      const grid = document.getElementById('categories-grid');
+      try {
+        const snapshot = await db.collection('categories').get();
+
+        if (snapshot.empty) {
+          grid.innerHTML = `
+            <div class="card text-center" style="grid-column:1/-1;padding:60px;">
+              
+              <h3>No Categories Yet</h3>
+              <p style="color:var(--text-muted);margin-top:8px;">The admin hasn't added any quiz categories yet. Check back later!</p>
+            </div>
+          `;
+          return;
+        }
+
+        const colors = ['blue', 'pink', 'green', 'orange', 'info'];
+        let html = '';
+
+        snapshot.forEach((doc, index) => {
+          const cat = doc.data();
+          const catId = doc.id;
+          const color = cat.color || colors[index % colors.length];
+
+          html += `
+            <div class="card category-card fade-in" data-color="${color}" onclick="startQuiz('${catId}')" style="animation-delay:${index * 0.1}s;">
+              <div class="cat-icon">${cat.icon || '<span data-icon="book"></span>'}</div>
+              <h3>${Utils.escapeHtml(cat.name)}</h3>
+              <p class="cat-desc">${Utils.escapeHtml(cat.description || 'Test your knowledge in this category')}</p>
+              <div class="cat-meta">
+                <span>❓ ${cat.questionCount || 0} questions</span>
+                <span><span data-icon="timer"></span> ${cat.timer || 10} min</span>
+              </div>
+            </div>
+          `;
+        });
+
+        grid.innerHTML = html;
+      } catch (error) {
+        console.error('Error loading categories:', error);
+        grid.innerHTML = `
+          <div class="card text-center" style="grid-column:1/-1;padding:60px;">
+            <p style="font-size:48px;margin-bottom:16px;"><span data-icon="warning"></span></p>
+            <h3>Error Loading Categories</h3>
+            <p style="color:var(--text-muted);margin-top:8px;">${error.message}</p>
+            <button class="btn btn-primary" style="margin-top:16px;" onclick="loadCategories()"><span data-icon="refresh"></span> Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function startQuiz(categoryId) {
+      // Check if user is logged in
+      if (!auth.currentUser) {
+        Utils.showToast('Please login to take a quiz!', 'warning');
+        setTimeout(function() { window.location.href = 'login.html'; }, 1500);
+        return;
+      }
+
+      // Store category and redirect to quiz page
+      sessionStorage.setItem('quizCategoryId', categoryId);
+      window.location.href = 'quiz.html';
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function(){ try{ if(window.Auth&&Auth.updateNavbar) Auth.updateNavbar(); if(window.Utils&&Utils.hydrateIcons) Utils.hydrateIcons(document);}catch(e){} }, 400);
+      function runHydrate() {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          var nodes = document.querySelectorAll('[data-icon]');
+          for (var i=0;i<nodes.length;i++) {
+            var n = nodes[i].getAttribute('data-icon');
+            if (n) nodes[i].innerHTML = Utils.icon(n, 18);
+          }
+        }
+      }
+      runHydrate();
+      // auth may rebuild navbar shortly after
+      setTimeout(runHydrate, 400);
+      setTimeout(runHydrate, 1200);
+    });
+  </script>
+
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+</body>
+</html>

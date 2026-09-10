@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+  <style>
+    .cert-wrapper { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; background:var(--bg); }
+    .cert-frame { width:900px; max-width:100%; background:white; border-radius:0; box-shadow:0 8px 40px rgba(0,0,0,0.15); position:relative; overflow:hidden; }
+    .cert-inner { padding:60px 50px; position:relative; z-index:1; text-align:center; color:#1a1a2e; }
+
+    /* Decorative borders */
+    .cert-frame::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; border:12px solid transparent; border-image:linear-gradient(135deg,#6C63FF,#FF6584,#43E97B,#00D2FF,#FFD700,#6C63FF) 1; z-index:2; pointer-events:none; }
+    .cert-frame::after { content:''; position:absolute; top:16px; left:16px; right:16px; bottom:16px; border:2px solid rgba(108,99,255,0.2); z-index:2; pointer-events:none; }
+
+    /* Corner decorations */
+    .corner { position:absolute; width:80px; height:80px; z-index:3; }
+    .corner-tl { top:24px; left:24px; border-top:3px solid #6C63FF; border-left:3px solid #6C63FF; }
+    .corner-tr { top:24px; right:24px; border-top:3px solid #FF6584; border-right:3px solid #FF6584; }
+    .corner-bl { bottom:24px; left:24px; border-bottom:3px solid #43E97B; border-left:3px solid #43E97B; }
+    .corner-br { bottom:24px; right:24px; border-bottom:3px solid #FFD700; border-right:3px solid #FFD700; }
+
+    /* Background pattern */
+    .cert-bg-pattern { position:absolute; top:0; left:0; right:0; bottom:0; opacity:0.03; background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30z' fill='%236C63FF' fill-opacity='1'/%3E%3C/svg%3E"); background-size:30px 30px; z-index:0; }
+
+    .cert-header-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 24px; border-radius:30px; background:linear-gradient(135deg,#6C63FF,#00D2FF); color:white; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; }
+    .cert-title { font-size:42px; font-weight:800; color:#1a1a2e; margin-bottom:4px; letter-spacing:-1px; }
+    .cert-subtitle { font-size:18px; color:#6C63FF; font-weight:600; letter-spacing:3px; text-transform:uppercase; margin-bottom:32px; }
+
+    .cert-divider { width:120px; height:3px; background:linear-gradient(90deg,#6C63FF,#FF6584,#43E97B); margin:0 auto 24px; border-radius:2px; }
+    .cert-present { font-size:14px; color:#888; margin-bottom:8px; letter-spacing:1px; }
+
+    .cert-avatar { width:100px; height:100px; border-radius:50%; margin:0 auto 16px; border:4px solid #6C63FF; overflow:hidden; box-shadow:0 4px 20px rgba(108,99,255,0.3); }
+    .cert-avatar img { width:100%; height:100%; object-fit:cover; }
+    .cert-avatar-placeholder { width:100%; height:100%; background:linear-gradient(135deg,#6C63FF,#FF6584); display:flex; align-items:center; justify-content:center; color:white; font-size:36px; font-weight:800; }
+
+    .cert-name { font-size:36px; font-weight:800; color:#1a1a2e; margin-bottom:20px; font-style:italic; background:linear-gradient(135deg,#6C63FF,#FF6584); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .cert-desc { font-size:15px; color:#555; line-height:1.7; max-width:600px; margin:0 auto 28px; }
+
+    .cert-course-badge { display:inline-flex; align-items:center; gap:10px; padding:12px 32px; border-radius:12px; background:linear-gradient(135deg,#6C63FF,#5A52D5); color:white; font-size:22px; font-weight:700; margin-bottom:28px; box-shadow:0 4px 16px rgba(108,99,255,0.3); }
+
+    .cert-details { display:flex; justify-content:center; gap:32px; margin-bottom:32px; flex-wrap:wrap; }
+    .cert-detail { text-align:center; }
+    .cert-detail .label { font-size:11px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .cert-detail .value { font-size:18px; font-weight:700; color:#1a1a2e; }
+    .cert-detail .value.grade { color:#6C63FF; }
+
+    .cert-seal { display:inline-flex; flex-direction:column; align-items:center; margin-bottom:24px; }
+    .cert-seal-icon { font-size:48px; margin-bottom:4px; }
+    .cert-seal-text { font-size:11px; color:#888; letter-spacing:1px; text-transform:uppercase; }
+
+    .cert-footer { display:flex; justify-content:space-between; align-items:flex-end; padding-top:20px; border-top:1px solid #eee; flex-wrap:wrap; gap:16px; }
+    .cert-signature { text-align:left; }
+    .cert-signature .sig-line { width:160px; height:1px; background:#333; margin-bottom:6px; }
+    .cert-signature .sig-name { font-size:13px; font-weight:600; color:#333; }
+    .cert-signature .sig-title { font-size:11px; color:#888; }
+    .cert-id { text-align:right; }
+    .cert-id .id-label { font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1px; }
+    .cert-id .id-value { font-size:13px; font-weight:700; color:#6C63FF; font-family:monospace; }
+    .cert-id .id-verify { font-size:10px; color:#888; margin-top:4px; }
+
+    .cert-actions { display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
+
+    @media(max-width:768px) {
+      .cert-inner { padding:32px 24px; }
+      .cert-title { font-size:28px; }
+      .cert-name { font-size:24px; }
+      .cert-course-badge { font-size:16px; padding:10px 24px; }
+      .cert-details { gap:16px; }
+      .cert-footer { flex-direction:column; align-items:center; text-align:center; }
+      .cert-signature { text-align:center; }
+      .cert-signature .sig-line { margin:0 auto 6px; }
+      .cert-id { text-align:center; }
+    }
+    @media print {
+      .cert-actions,.navbar,.footer { display:none!important; }
+      .cert-wrapper { padding:0; min-height:auto; background:white; }
+      .cert-frame { box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cert-wrapper" id="cert-wrapper">
+    <div>
+      <div class="cert-frame" id="cert-frame">
+        <div class="cert-bg-pattern"></div>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        <div class="cert-inner" id="cert-content">
+          <div class="spinner" style="margin:60px auto;"></div>
+          <p style="color:#888;margin-top:16px;">Loading certificate...</p>
+        </div>
+      </div>
+      <div class="cert-actions" id="cert-actions" style="display:none;">
+        <button class="btn btn-primary btn-lg" onclick="downloadCert('pdf')">Download PDF</button>
+        <button class="btn btn-outline btn-lg" onclick="downloadCert('png')">Download PNG</button>
+        <button class="btn btn-outline btn-lg" onclick="window.print()"><span data-icon="print"></span> Print Certificate</button>
+        <a href="profile.html" class="btn btn-outline btn-lg"><span data-icon="user"></span> Back to Profile</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      setTimeout(function(){ try{ if(window.Auth&&Auth.updateNavbar) Auth.updateNavbar(); if(window.Utils&&Utils.hydrateIcons) Utils.hydrateIcons(document);}catch(e){} }, 400);
+      var certId = new URLSearchParams(window.location.search).get('id');
+      if (!certId) { document.getElementById('cert-content').innerHTML = '<p style="padding:60px;color:#888;">No certificate ID provided</p>'; return; }
+
+      try {
+        var doc = await db.collection('certificates').doc(certId).get();
+        if (!doc.exists) { document.getElementById('cert-content').innerHTML = '<p style="padding:60px;color:#888;">Certificate not found</p>'; return; }
+        var cert = doc.data();
+
+        var courseIcons = {HTML:'<span data-icon="html"></span>',CSS:'<span data-icon="css"></span>',JavaScript:'<span data-icon="zap"></span>',React:'<span data-icon="react"></span>',Backend:'<span data-icon="backend"></span>',Python:'<span data-icon="python"></span>',DevOps:'<span data-icon="devops"></span>','Python for Data Analysis':'<span data-icon="chart"></span>','Data Analysis':'<span data-icon="chart"></span>'};
+        var icon = courseIcons[cert.category] || '<span data-icon="book"></span>';
+        var date = cert.issuedAt ? new Date(cert.issuedAt.seconds * 1000).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}) : 'N/A';
+
+        var avatarHTML = cert.userAvatar
+          ? '<img src="'+cert.userAvatar+'" alt="avatar">'
+          : '<div class="cert-avatar-placeholder">'+(cert.userName?cert.userName[0].toUpperCase():'?')+'</div>';
+
+        document.getElementById('cert-content').innerHTML =
+          '<div class="cert-header-badge"><span data-icon="award"></span> GIIT Quiz CBT</div>' +
+          '<div class="cert-title">Certificate</div>' +
+          '<div class="cert-subtitle">Of Completion</div>' +
+          '<div class="cert-divider"></div>' +
+          '<div class="cert-present">This is proudly presented to</div>' +
+          '<div class="cert-avatar">' + avatarHTML + '</div>' +
+          '<div class="cert-name">' + Utils.escapeHtml(cert.userName || 'Student') + '</div>' +
+          '<div class="cert-desc">Has successfully demonstrated proficiency and completed the assessment in</div>' +
+          '<div class="cert-course-badge">' + icon + ' ' + Utils.escapeHtml(cert.category || 'Course') + '</div>' +
+          '<div class="cert-details">' +
+            '<div class="cert-detail"><div class="label">Score</div><div class="value">' + (cert.score||0) + '/' + (cert.total||0) + '</div></div>' +
+            '<div class="cert-detail"><div class="label">Percentage</div><div class="value">' + (cert.percentage||0) + '%</div></div>' +
+            '<div class="cert-detail"><div class="label">Grade</div><div class="value grade">' + (cert.grade||'N/A') + '</div></div>' +
+            '<div class="cert-detail"><div class="label">Date Issued</div><div class="value">' + date + '</div></div>' +
+          '</div>' +
+          '<div class="cert-seal"><div class="cert-seal-icon"><span data-icon="trophy"></span></div><div class="cert-seal-text">Verified & Authenticated</div></div>' +
+          '<div class="cert-footer">' +
+            '<div class="cert-signature"><div class="sig-line"></div><div class="sig-name">Platform Administrator</div><div class="sig-title">GIIT Quiz CBT Platform</div></div>' +
+            '<div class="cert-id"><div class="id-label">Certificate ID</div><div class="id-value">' + certId + '</div><div class="id-verify">Verify at: ' + window.location.origin + '/verify.html</div></div>' +
+          '</div>';
+
+        window.__certMeta = cert;
+        document.getElementById('cert-actions').style.display = 'flex';
+      } catch(e) {
+        document.getElementById('cert-content').innerHTML = '<p style="padding:60px;color:#888;">Error loading certificate: ' + e.message + '</p>';
+      }
+    });
+
+    async function downloadCert(format) {
+      format = (format || 'pdf').toLowerCase();
+      Utils.showLoading(format === 'pdf' ? 'Generating PDF...' : 'Generating image...');
+      try {
+        var frame = document.getElementById('cert-frame');
+        if (!frame) throw new Error('Certificate frame not found');
+        var canvas = await html2canvas(frame, { scale:2, useCORS:true, backgroundColor:'#ffffff', logging:false });
+        var base = 'Certificate';
+        if (window.__certMeta && window.__certMeta.category) {
+          base = String(window.__certMeta.category).replace(/\s+/g, '_') + '_Certificate';
+        }
+        if (format === 'png') {
+          var a = document.createElement('a');
+          a.download = base + '.png';
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          Utils.hideLoading();
+          Utils.showToast('Certificate PNG downloaded!', 'success');
+          return;
+        }
+        if (window.jspdf && window.jspdf.jsPDF) {
+          var JsPDF = window.jspdf.jsPDF;
+          var pdf = new JsPDF({ orientation:'landscape', unit:'pt', format:'a4' });
+          var pageW = pdf.internal.pageSize.getWidth();
+          var pageH = pdf.internal.pageSize.getHeight();
+          var imgW = pageW - 40;
+          var imgH = (canvas.height * imgW) / canvas.width;
+          if (imgH > pageH - 40) {
+            imgH = pageH - 40;
+            imgW = (canvas.width * imgH) / canvas.height;
+          }
+          var x = (pageW - imgW) / 2;
+          var y = (pageH - imgH) / 2;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, imgW, imgH);
+          pdf.save(base + '.pdf');
+          Utils.hideLoading();
+          Utils.showToast('Certificate PDF downloaded!', 'success');
+        } else {
+          var b = document.createElement('a');
+          b.download = base + '.png';
+          b.href = canvas.toDataURL('image/png');
+          b.click();
+          Utils.hideLoading();
+          Utils.showToast('PNG downloaded. For PDF use Print → Save as PDF.', 'info');
+        }
+      } catch (e) {
+        Utils.hideLoading();
+        Utils.showToast('Error: ' + e.message, 'error');
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runHydrate() {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          var nodes = document.querySelectorAll('[data-icon]');
+          for (var i=0;i<nodes.length;i++) {
+            var n = nodes[i].getAttribute('data-icon');
+            if (n) nodes[i].innerHTML = Utils.icon(n, 18);
+          }
+        }
+      }
+      runHydrate();
+      // auth may rebuild navbar shortly after
+      setTimeout(runHydrate, 400);
+      setTimeout(runHydrate, 1200);
+    });
+  </script>
+
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+
+  <script>
+    function hydratePageIcons() {
+      if (!window.Utils) return;
+      if (Utils.hydrateIcons) Utils.hydrateIcons(document);
+      else if (Utils.icon) {
+        document.querySelectorAll('[data-icon]').forEach(function(el) {
+          var n = el.getAttribute('data-icon');
+          if (!n) return;
+          var parent = el.parentElement;
+          var big = el.classList.contains('feature-icon') || el.classList.contains('brand-mark') || (parent && parent.classList.contains('feature-icon'));
+          el.innerHTML = Utils.icon(n, big ? 26 : 18);
+        });
+      }
+      var theme = document.getElementById('theme-toggle');
+      if (theme && Utils.icon) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      if (Utils.applyBrandLogos) Utils.applyBrandLogos(document);
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      hydratePageIcons();
+      setTimeout(hydratePageIcons, 300);
+      setTimeout(hydratePageIcons, 1000);
+    });
+  </script>
+
+</body>
+</html>

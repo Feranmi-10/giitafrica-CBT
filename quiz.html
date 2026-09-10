@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+</head>
+<body>
+
+  <div class="quiz-page">
+    <div class="quiz-header" id="quiz-header">
+      <div class="quiz-category" id="quiz-category-name"><span data-icon="book"></span> Loading...</div>
+      <div class="quiz-timer" id="quiz-timer"><span data-icon="timer"></span> --:--</div>
+      <div class="quiz-progress" id="quiz-progress">Question 0 / 0</div>
+    </div>
+    <div class="quiz-body" id="quiz-body">
+      <div class="card text-center" style="padding:60px 24px;">
+        <div class="spinner" style="margin:0 auto 16px;"></div>
+        <p style="color:var(--text-muted);">Preparing your quiz...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+  <script src="js/quiz-engine.js?v=20260909k"></script>
+
+  <script>
+    // Prevent back navigation
+    history.pushState(null, '', window.location.href);
+    window.addEventListener('popstate', function() {
+      history.pushState(null, '', window.location.href);
+      Utils.showToast('<span data-icon="warning"></span> Cannot go back during quiz!', 'warning');
+    });
+
+    // Prevent page close during quiz
+    window.addEventListener('beforeunload', function(e) {
+      if (QuizEngine.questions.length > 0 && !QuizEngine.isFinished) {
+        e.preventDefault();
+        e.returnValue = 'Your quiz is in progress!';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      //  KEY FIX: Use Utils.waitForAuth() instead of manual polling
+      // This properly waits for Firebase auth to fully initialize
+      // (fixes the "works locally but not hosted" issue)
+      var user = await Utils.waitForAuth();
+
+      if (!user) {
+        Utils.showToast('Please login first!', 'warning');
+        setTimeout(function() { window.location.href = 'login.html'; }, 1500);
+        return;
+      }
+
+      // Wait for Auth module to load the user profile from Firestore
+      // This is needed so Auth.userProfile has the display name
+      var maxWait = 20; // max 4 seconds (20 x 200ms)
+      while (!Auth.userProfile && maxWait > 0) {
+        await new Promise(function(r) { setTimeout(r, 200); });
+        maxWait--;
+      }
+
+      var categoryId = sessionStorage.getItem('quizCategoryId');
+      if (!categoryId) {
+        Utils.showToast('No category selected!', 'error');
+        setTimeout(function() { window.location.href = 'categories.html'; }, 1500);
+        return;
+      }
+
+      // Initialize quiz
+      var success = await QuizEngine.init(categoryId);
+      if (!success) {
+        setTimeout(function() { window.location.href = 'categories.html'; }, 2000);
+        return;
+      }
+
+      // Update header
+      document.getElementById('quiz-category-name').innerHTML =
+        '<span data-icon="book"></span> ' + Utils.escapeHtml(QuizEngine.category);
+      document.getElementById('quiz-progress').textContent =
+        'Question 1 / ' + QuizEngine.questions.length;
+
+      // Start timer
+      QuizEngine.startTimer(document.getElementById('quiz-timer'));
+
+      // Render first question
+      QuizEngine.renderQuestion(document.getElementById('quiz-body'));
+    });
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runHydrate() {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          var nodes = document.querySelectorAll('[data-icon]');
+          for (var i=0;i<nodes.length;i++) {
+            var n = nodes[i].getAttribute('data-icon');
+            if (n) nodes[i].innerHTML = Utils.icon(n, 18);
+          }
+        }
+      }
+      runHydrate();
+      // auth may rebuild navbar shortly after
+      setTimeout(runHydrate, 400);
+      setTimeout(runHydrate, 1200);
+    });
+  </script>
+
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+
+  <script>
+    function hydratePageIcons() {
+      if (!window.Utils) return;
+      if (Utils.hydrateIcons) Utils.hydrateIcons(document);
+      else if (Utils.icon) {
+        document.querySelectorAll('[data-icon]').forEach(function(el) {
+          var n = el.getAttribute('data-icon');
+          if (!n) return;
+          var parent = el.parentElement;
+          var big = el.classList.contains('feature-icon') || el.classList.contains('brand-mark') || (parent && parent.classList.contains('feature-icon'));
+          el.innerHTML = Utils.icon(n, big ? 26 : 18);
+        });
+      }
+      var theme = document.getElementById('theme-toggle');
+      if (theme && Utils.icon) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      if (Utils.applyBrandLogos) Utils.applyBrandLogos(document);
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      hydratePageIcons();
+      setTimeout(hydratePageIcons, 300);
+      setTimeout(hydratePageIcons, 1000);
+    });
+  </script>
+
+</body>
+</html>

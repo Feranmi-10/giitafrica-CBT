@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIIT Quiz CBT Platform</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+  <style>
+    /* Landing icon fixes */
+    .navbar-brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+    }
+    .navbar-brand img { height: 32px; width: auto; display: block; }
+    .navbar-brand .brand-mark,
+    .navbar-brand .ui-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(108,99,255,0.12); color: var(--primary);
+      flex-shrink: 0;
+    }
+    .navbar-brand .brand-mark svg,
+    .navbar-brand .ui-icon svg { width: 20px; height: 20px; display: block; }
+    .mobile-toggle { /* visibility controlled globally */ }
+    .mobile-toggle .ui-icon svg { width: 22px; height: 22px; }
+    .theme-toggle {
+      display: inline-flex !important; align-items: center; justify-content: center;
+      width: 40px; height: 40px;
+    }
+    .theme-toggle .ui-icon svg { width: 18px; height: 18px; }
+    .navbar-links a .ui-icon {
+      margin-right: 6px; color: currentColor;
+    }
+    .navbar-links a .ui-icon svg { width: 16px; height: 16px; }
+    .btn .ui-icon {
+      margin-right: 8px; vertical-align: middle;
+    }
+    .btn .ui-icon svg { width: 16px; height: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; }
+
+    .feature-card .feature-icon {
+      width: 56px !important; height: 56px !important;
+      border-radius: 16px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-bottom: 14px !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
+    }
+    .feature-card .feature-icon .ui-icon,
+    .feature-card .feature-icon span {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 28px; height: 28px;
+      color: inherit;
+    }
+    .feature-card .feature-icon svg {
+      width: 26px !important; height: 26px !important; display: block !important;
+    }
+    .features-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 18px !important;
+      align-items: stretch !important;
+    }
+    .features-grid .feature-card {
+      height: 100%;
+      min-width: 0;
+    }
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (max-width: 560px) {
+      .features-grid { grid-template-columns: 1fr !important; }
+      .hero-buttons .btn { width: 100%; }
+    }
+    .hero-illustration { width: 100%; max-width: 480px; height: auto; display: block; }
+    .footer .ui-icon svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+    <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:32px;width:auto;display:block;"> <span>GIIT Quiz</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="categories.html"><span data-icon="book"></span> Categories</a>
+        <a href="mixed-quiz.html"><span data-icon="brain"></span> Mixed Quiz</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); if(window.hydratePageIcons) hydratePageIcons();" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text fade-in">
+          <h1>Master Your Skills with <span>GIIT Quiz CBT</span></h1>
+          <p>
+            The ultimate Computer-Based Testing platform for web development learners.
+            Take timed quizzes in HTML, CSS, JavaScript, React and more.
+            Track your progress, compete on the leaderboard, and level up your skills.
+          </p>
+          <div class="hero-buttons">
+            <a href="categories.html" class="btn btn-primary btn-lg"><span data-icon="rocket"></span> Start Quiz</a>
+            <a href="mixed-quiz.html" class="btn btn-outline btn-lg"><span data-icon="brain"></span> Mixed Random Quiz</a>
+            <a href="register.html" class="btn btn-outline btn-lg"><span data-icon="user"></span> Create Account</a>
+          </div>
+        </div>
+        <div class="hero-visual fade-in">
+          <svg class="hero-illustration" viewBox="0 0 500 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quiz illustration">
+            <circle cx="250" cy="200" r="160" fill="rgba(108,99,255,0.08)"/>
+            <circle cx="320" cy="140" r="80" fill="rgba(255,101,132,0.08)"/>
+            <rect x="120" y="60" width="260" height="180" rx="16" fill="#6C63FF" opacity="0.9"/>
+            <rect x="132" y="72" width="236" height="156" rx="8" fill="white"/>
+            <rect x="152" y="92" width="196" height="8" rx="4" fill="#E0E0E0"/>
+            <rect x="152" y="112" width="160" height="8" rx="4" fill="#E0E0E0"/>
+            <rect x="152" y="136" width="196" height="22" rx="6" fill="rgba(108,99,255,0.1)" stroke="#6C63FF" stroke-width="1.5"/>
+            <circle cx="166" cy="147" r="6" fill="#6C63FF"/>
+            <rect x="178" y="143" width="80" height="8" rx="4" fill="#6C63FF" opacity="0.6"/>
+            <rect x="152" y="164" width="196" height="22" rx="6" fill="rgba(67,233,123,0.1)" stroke="#43E97B" stroke-width="1.5"/>
+            <circle cx="166" cy="175" r="6" fill="#43E97B"/>
+            <rect x="178" y="171" width="100" height="8" rx="4" fill="#43E97B" opacity="0.6"/>
+            <text x="334" y="179" font-size="12" fill="#43E97B">✓</text>
+            <rect x="152" y="192" width="196" height="22" rx="6" fill="rgba(108,99,255,0.05)" stroke="#E0E0E0" stroke-width="1"/>
+            <circle cx="166" cy="203" r="6" fill="#E0E0E0"/>
+            <rect x="178" y="199" width="70" height="8" rx="4" fill="#E0E0E0"/>
+            <rect x="220" y="240" width="60" height="20" rx="2" fill="#6C63FF" opacity="0.7"/>
+            <rect x="200" y="256" width="100" height="8" rx="4" fill="#6C63FF" opacity="0.5"/>
+            <rect x="340" y="48" width="70" height="30" rx="15" fill="#FF6584"/>
+            <text x="375" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="white">10:00</text>
+            <circle cx="130" cy="80" r="28" fill="#43E97B"/>
+            <text x="130" y="86" text-anchor="middle" font-size="18" font-weight="bold" fill="white">A</text>
+            <!-- pure SVG icons (no HTML spans inside SVG) -->
+            <g transform="translate(68 176)" fill="none" stroke="#6C63FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </g>
+            <g transform="translate(392 140)" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+            </g>
+            <g transform="translate(412 236)" fill="none" stroke="#EAB308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/>
+            </g>
+            <rect x="160" y="290" width="180" height="10" rx="5" fill="#E0E0E0"/>
+            <rect x="160" y="290" width="120" height="10" rx="5" fill="url(#grad1)"/>
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6C63FF;stop-opacity:1"/>
+                <stop offset="100%" style="stop-color:#43E97B;stop-opacity:1"/>
+              </linearGradient>
+            </defs>
+            <text x="250" y="318" text-anchor="middle" font-size="11" fill="#888">67% Complete</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="stats-strip" id="landing-stats">
+      <div class="stat-item slide-up">
+        <div class="stat-number" id="stat-categories">--</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-item slide-up">
+        <div class="stat-number" id="stat-questions">--</div>
+        <div class="stat-label">Questions</div>
+      </div>
+      <div class="stat-item slide-up">
+        <div class="stat-number" id="stat-students">--</div>
+        <div class="stat-label">Students</div>
+      </div>
+      <div class="stat-item slide-up">
+        <div class="stat-number" id="stat-quizzes">--</div>
+        <div class="stat-label">Quizzes Taken</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="container">
+      <h2 class="section-title">Why Choose GIIT Quiz?</h2>
+      <p class="section-subtitle">Everything you need to test and improve your web development skills</p>
+      <div class="features-grid">
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(108,99,255,0.15);color:#6C63FF;"><span data-icon="timer"></span></div>
+          <h3>Strict CBT Mode</h3>
+          <p>Timed quizzes that auto-submit when time runs out. No pausing — just like a real exam.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(67,233,123,0.15);color:#16a34a;"><span data-icon="refresh"></span></div>
+          <h3>Randomized Questions</h3>
+          <p>Questions and options are shuffled every time. No two quizzes are the same.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(255,101,132,0.15);color:#e11d48;"><span data-icon="chart"></span></div>
+          <h3>Auto Grading</h3>
+          <p>Get instant results with grades from A to F, feedback, and performance analysis.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(255,154,68,0.15);color:#ea580c;"><span data-icon="phone"></span></div>
+          <h3>WhatsApp Submission</h3>
+          <p>Share your results directly with your teacher or friends via WhatsApp in one click.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(23,162,184,0.15);color:#0ea5e9;"><span data-icon="trophy"></span></div>
+          <h3>Leaderboard</h3>
+          <p>Compete with other students and climb the rankings as scores update.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="feature-icon" style="background:rgba(108,99,255,0.15);color:#6C63FF;"><span data-icon="shield"></span></div>
+          <h3>Anti-Cheat System</h3>
+          <p>Tab-switch warnings, disabled shortcuts, and fair testing controls for everyone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:80px 0;">
+    <div class="container text-center">
+      <h2 class="section-title">Ready to Test Your Knowledge?</h2>
+      <p class="section-subtitle">Create an account, pick a category, and start your quiz journey today.</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:32px;">
+        <a href="register.html" class="btn btn-primary btn-lg"><span data-icon="user"></span> Sign Up Free</a>
+        <a href="categories.html" class="btn btn-outline btn-lg"><span data-icon="book"></span> Browse Categories</a>
+        <a href="mixed-quiz.html" class="btn btn-outline btn-lg"><span data-icon="brain"></span> Mixed Quiz</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>GIIT Quiz CBT &copy; 2025. Built by Feranmi</p>
+      <p style="margin-top:8px;"><a href="admin-login.html" style="color:var(--primary);font-size:13px;"><span data-icon="admin"></span> Admin Login</a></p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+  <script>
+    function hydrateLandingIcons() {
+      if (!window.Utils) return;
+      if (Utils.hydrateIcons) {
+        Utils.hydrateIcons(document);
+      } else if (Utils.icon) {
+        var nodes = document.querySelectorAll('[data-icon]');
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          var name = el.getAttribute('data-icon');
+          if (!name) continue;
+          var big = el.classList.contains('feature-icon') || el.parentElement && el.parentElement.classList.contains('feature-icon') || el.classList.contains('brand-mark');
+          el.innerHTML = Utils.icon(name, big ? 26 : 18);
+        }
+      }
+      // brand mark sizing
+      var brand = document.querySelector('.navbar-brand .brand-mark, .navbar-brand [data-icon="brain"]');
+      if (brand && Utils.icon) {
+        var n = brand.getAttribute('data-icon') || 'brain';
+        brand.innerHTML = Utils.icon(n, 20);
+      }
+      var theme = document.getElementById('theme-toggle');
+      if (theme && Utils.icon) {
+        theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      }
+    }
+    window.hydrateLandingIcons = hydrateLandingIcons;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      setTimeout(function(){ try{ if(window.Auth&&Auth.updateNavbar) Auth.updateNavbar(); if(window.Utils&&Utils.hydrateIcons) Utils.hydrateIcons(document);}catch(e){} }, 400);
+      hydrateLandingIcons();
+      // auth may rebuild navbar
+      setTimeout(hydrateLandingIcons, 300);
+      setTimeout(hydrateLandingIcons, 1000);
+      try {
+        if (window.Auth && Auth.updateNavbar) {
+          // after auth state settles
+          setTimeout(function() { hydrateLandingIcons(); }, 1500);
+        }
+      } catch (e) {}
+
+      // stats
+      try {
+        var results = await Promise.all([
+          db.collection('categories').get(),
+          db.collection('questions').get(),
+          db.collection('users').get(),
+          db.collection('submissions').get()
+        ]);
+        var elC = document.getElementById('stat-categories');
+        var elQ = document.getElementById('stat-questions');
+        var elS = document.getElementById('stat-students');
+        var elZ = document.getElementById('stat-quizzes');
+        if (elC) elC.textContent = results[0].size || '0';
+        if (elQ) elQ.textContent = results[1].size || '0';
+        if (elS) elS.textContent = results[2].size || '0';
+        if (elZ) elZ.textContent = results[3].size || '0';
+      } catch (e) {
+        ['stat-categories','stat-questions','stat-students','stat-quizzes'].forEach(function(id) {
+          var el = document.getElementById(id); if (el) el.textContent = '—';
+        });
+      }
+    });
+  </script>
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+</body>
+</html>

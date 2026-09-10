@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mixed Random Quiz - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+</head>
+<body>
+    <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:32px;width:auto;display:block;"> <span>GIIT Quiz</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="categories.html"><span data-icon="book"></span> Categories</a>
+        <a href="mixed-quiz.html" class="active"><span data-icon="brain"></span> Mixed Quiz</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); if(window.hydratePageIcons) hydratePageIcons();" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding:36px 0;min-height:70vh;">
+    <div class="container" style="max-width:900px;">
+      <div style="margin-bottom:18px;">
+        <div class="text-sm" style="color:var(--primary);font-weight:700;margin-bottom:6px;"><span data-icon="brain"></span> Mixed Random Quiz</div>
+        <h1 style="margin:0 0 8px;">HTML + CSS + JavaScript + React</h1>
+        <p class="text-muted" style="margin:0;">Random questions from all four CBT categories. Any topic can appear.</p>
+      </div>
+
+      <div class="card mb-3" id="setup-card" style="padding:22px;">
+        <div class="form-group">
+          <label>Number of questions</label>
+          <select id="q-count" class="form-control" style="max-width:220px;">
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Timer (minutes)</label>
+          <select id="q-timer" class="form-control" style="max-width:220px;">
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <p class="text-sm text-muted" id="pool-info">Loading question pool from CBT bank...</p>
+        <button class="btn btn-primary btn-lg" id="btn-start"><span data-icon="rocket"></span> Start Mixed Quiz</button>
+      </div>
+
+      <div id="quiz-wrap" class="card" style="display:none;padding:22px;">
+        <div class="flex-between mb-2" style="flex-wrap:wrap;gap:8px;">
+          <div id="quiz-meta" class="text-sm text-muted"></div>
+          <div class="quiz-timer" id="quiz-timer">00:00</div>
+        </div>
+        <div class="progress-bar-container mb-3"><div class="progress-bar-fill" id="quiz-progress" style="width:0%;"></div></div>
+        <div id="quiz-body"></div>
+        <div class="quiz-actions" style="justify-content:space-between;margin-top:16px;">
+          <button class="btn btn-outline" id="btn-prev">Previous</button>
+          <button class="btn btn-primary" id="btn-next">Next</button>
+          <button class="btn btn-success" id="btn-submit" style="display:none;">Submit Quiz</button>
+        </div>
+      </div>
+
+      <div id="result-wrap" style="display:none;"></div>
+    </div>
+  </section>
+
+  <footer class="footer"><div class="container"><p>GIIT Quiz CBT &copy; 2025. Built by Feranmi</p><p style="margin-top:8px;"><a href="admin-login.html" style="color:var(--primary);font-size:13px;">Admin Login</a></p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+  <script>
+  (function(){
+    var pool = [];
+    var questions = [];
+    var answers = [];
+    var idx = 0;
+    var timer = null;
+    var timeLeft = 0;
+    var targetNames = ['HTML','CSS','JavaScript','React','JS'];
+
+    function hydrate(){
+      if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+      else if (window.Utils && Utils.icon) {
+        var nodes=document.querySelectorAll('[data-icon]');
+        for (var i=0;i<nodes.length;i++){
+          var n=nodes[i].getAttribute('data-icon');
+          if(n) nodes[i].innerHTML=Utils.icon(n,18);
+        }
+      }
+    }
+
+    function normName(s){
+      s=(s||'').toLowerCase().trim();
+      if(s==='js' || s.indexOf('javascript')!==-1) return 'JavaScript';
+      if(s.indexOf('html')!==-1) return 'HTML';
+      if(s.indexOf('css')!==-1) return 'CSS';
+      if(s.indexOf('react')!==-1) return 'React';
+      return s;
+    }
+
+    async function buildPool(){
+      pool = [];
+      // 1) categories matching target
+      var catSnap = await db.collection('categories').get();
+      var catMap = {}; // id -> name
+      catSnap.forEach(function(d){
+        var data=d.data()||{};
+        var name=data.name||'';
+        var n=normName(name);
+        if(['HTML','CSS','JavaScript','React'].indexOf(n)!==-1) catMap[d.id]=n;
+      });
+
+      // 2) load questions (all then filter - works without composite indexes)
+      var qSnap = await db.collection('questions').get();
+      qSnap.forEach(function(d){
+        var q=d.data()||{};
+        var cname = catMap[q.categoryId] || normName(q.category || q.categoryName || '');
+        if(['HTML','CSS','JavaScript','React'].indexOf(cname)===-1) return;
+        var opts = q.options || q.opts || [];
+        if(!opts || opts.length<2) return;
+        var correct = (typeof q.correctIndex==='number') ? q.correctIndex : (typeof q.c==='number' ? q.c : 0);
+        pool.push({
+          id:d.id,
+          course:cname,
+          question:q.question || q.q || '',
+          options:opts.slice(),
+          correctIndex:correct
+        });
+      });
+      return pool.length;
+    }
+
+    function startQuiz(){
+      if(pool.length<5){ Utils.showToast('Not enough mixed questions found. Seed/setup categories first.', 'error'); return; }
+      var want=parseInt(document.getElementById('q-count').value,10)||15;
+      var mins=parseInt(document.getElementById('q-timer').value,10)||15;
+      var shuffled=Utils.shuffleArray(pool);
+      questions=shuffled.slice(0, Math.min(want, shuffled.length)).map(function(q){
+        // clone + shuffle options
+        var pairs=[];
+        for(var i=0;i<q.options.length;i++) pairs.push({t:q.options[i],i:i});
+        pairs=Utils.shuffleArray(pairs);
+        var newOpts=pairs.map(function(p){return p.t;});
+        var newC=0; for(var k=0;k<pairs.length;k++) if(pairs[k].i===q.correctIndex) newC=k;
+        return {course:q.course, question:q.question, options:newOpts, correctIndex:newC};
+      });
+      answers=new Array(questions.length).fill(-1);
+      idx=0; timeLeft=mins*60;
+      document.getElementById('setup-card').style.display='none';
+      document.getElementById('result-wrap').style.display='none';
+      document.getElementById('quiz-wrap').style.display='block';
+      document.getElementById('quiz-meta').textContent='Mixed CBT pool · '+pool.length+' available';
+      if(timer) clearInterval(timer);
+      timer=setInterval(function(){
+        timeLeft--;
+        var el=document.getElementById('quiz-timer');
+        if(el) el.textContent=Utils.formatTime(Math.max(0,timeLeft));
+        if(timeLeft<=0){ clearInterval(timer); submitQuiz(); }
+      },1000);
+      renderQ();
+    }
+
+    function renderQ(){
+      var q=questions[idx];
+      var letters=['A','B','C','D','E','F'];
+      var html='<div class="question-number">Question '+(idx+1)+' of '+questions.length+' · <strong>'+Utils.escapeHtml(q.course)+'</strong></div>';
+      html+='<div class="question-text">'+Utils.escapeHtml(q.question)+'</div><div class="options-list">';
+      for(var i=0;i<q.options.length;i++){
+        var sel=answers[idx]===i?' selected':'';
+        html+='<div class="option-item'+sel+'" data-o="'+i+'"><div class="option-letter">'+letters[i]+'</div><div class="option-text">'+Utils.escapeHtml(q.options[i])+'</div></div>';
+      }
+      html+='</div>';
+      document.getElementById('quiz-body').innerHTML=html;
+      var opts=document.querySelectorAll('#quiz-body .option-item');
+      for(var x=0;x<opts.length;x++){
+        opts[x].addEventListener('click', function(){
+          answers[idx]=parseInt(this.getAttribute('data-o'),10);
+          renderQ();
+        });
+      }
+      document.getElementById('btn-prev').style.visibility=idx===0?'hidden':'visible';
+      document.getElementById('btn-next').style.display=idx===questions.length-1?'none':'';
+      document.getElementById('btn-submit').style.display=idx===questions.length-1?'':'none';
+      document.getElementById('quiz-progress').style.width=(((idx+1)/questions.length)*100)+'%';
+    }
+
+    async function submitQuiz(){
+      if(timer) clearInterval(timer);
+      var score=0; var by={};
+      for(var i=0;i<questions.length;i++){
+        var ok=answers[i]===questions[i].correctIndex;
+        if(ok) score++;
+        var c=questions[i].course; if(!by[c]) by[c]={ok:0,total:0}; by[c].total++; if(ok) by[c].ok++;
+      }
+      var total=questions.length;
+      var percentage=Math.round((score/total)*100);
+      var gradeInfo=Utils.getGrade(percentage);
+      var studentName=(Auth.userProfile&&Auth.userProfile.displayName)||(Auth.currentUser&&Auth.currentUser.displayName)||'Student';
+      var resultData={
+        name:studentName,
+        category:'Mixed Random (HTML/CSS/JS/React)',
+        categoryId:'mixed',
+        score:score, total:total, percentage:percentage,
+        grade:gradeInfo.grade, gradeClass:gradeInfo.class, message:gradeInfo.message,
+        timeUsed:Utils.formatTime(((parseInt(document.getElementById('q-timer').value,10)||15)*60)-Math.max(0,timeLeft)),
+        reason:'completed'
+      };
+      try{ sessionStorage.setItem('quizResult', JSON.stringify(resultData)); }catch(e){}
+      try{
+        Utils.showLoading('Saving result...');
+        if(window.Auth && Auth.saveQuizResult) await Auth.saveQuizResult(resultData);
+      }catch(e){ console.error(e); }
+      Utils.hideLoading();
+
+      document.getElementById('quiz-wrap').style.display='none';
+      var box=document.getElementById('result-wrap');
+      box.style.display='block';
+      var split=''; Object.keys(by).forEach(function(k){ split+='<span class="badge badge-easy" style="margin:4px;">'+k+': '+by[k].ok+'/'+by[k].total+'</span> '; });
+      box.innerHTML='<div class="card result-card" style="text-align:center;padding:28px;">'+
+        '<h2>Mixed Quiz Complete</h2>'+
+        '<p>'+Utils.escapeHtml(gradeInfo.message)+'</p>'+
+        '<div class="result-grade '+gradeInfo.class+'">'+Utils.escapeHtml(gradeInfo.grade)+'</div>'+
+        '<p style="font-size:22px;font-weight:800;">'+score+' / '+total+' ('+percentage+'%)</p>'+
+        '<div class="mb-2">'+split+'</div>'+
+        '<div class="result-actions" style="justify-content:center;">'+
+          '<button class="btn btn-primary" id="btn-retry">Try Another Set</button>'+
+          '<a class="btn btn-outline" href="categories.html">Categories</a>'+
+          '<a class="btn btn-secondary" href="result.html">Open Result Page</a>'+
+        '</div></div>';
+      document.getElementById('btn-retry').onclick=function(){ document.getElementById('setup-card').style.display='block'; box.style.display='none'; };
+      if(percentage>=70 && Utils.launchConfetti) Utils.launchConfetti();
+    }
+
+    document.addEventListener('DOMContentLoaded', async function(){
+      hydrate();
+      var user=await Utils.waitForAuth();
+      if(!user){ location.href='login.html'; return; }
+      var maxW=20; while(!Auth.userProfile && maxW>0){ await new Promise(function(r){setTimeout(r,200);}); maxW--; }
+      if(Auth.updateNavbar) Auth.updateNavbar();
+      hydrate();
+      try{
+        var n=await buildPool();
+        document.getElementById('pool-info').textContent = n ? ('Ready: '+n+' mixed questions from HTML/CSS/JavaScript/React') : 'No questions found. Run Setup/Seed first.';
+      }catch(e){
+        document.getElementById('pool-info').textContent='Could not load questions: '+e.message;
+      }
+      document.getElementById('btn-start').onclick=startQuiz;
+      document.getElementById('btn-prev').onclick=function(){ if(idx>0){idx--;renderQ();} };
+      document.getElementById('btn-next').onclick=function(){ if(idx<questions.length-1){idx++;renderQ();} };
+      document.getElementById('btn-submit').onclick=submitQuiz;
+    });
+  })();
+  </script>
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+</body>
+</html>

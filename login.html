@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909k">
+  
+</head>
+<body>
+
+  <div class="auth-page">
+    <div class="card auth-card fade-in">
+      <div class="logo-area auth-logo"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:48px;width:auto;display:block;margin:0 auto 12px;">
+        <div class="logo-icon"><span data-icon="brain"></span></div>
+        <h2>Welcome Back!</h2>
+        <p class="auth-subtitle">Login to continue your quiz journey</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label> Email Address</label>
+          <input type="email" class="form-control" id="login-email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label><span data-icon="lock"></span> Password</label>
+          <div class="password-field"><input type="password" class="form-control" id="login-password" placeholder="Enter your password" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div>
+        </div>
+
+        <div style="text-align:right;margin-bottom:20px;">
+          <a href="#" onclick="handleForgotPassword()" style="color:var(--primary);font-size:13px;font-weight:500;">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+          <span data-icon="rocket"></span> Login
+        </button>
+      </form>
+
+      <div style="text-align:center;margin:20px 0 8px;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;color:var(--text-muted);font-size:13px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div><span style="padding:0 12px;">or</span><div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <button onclick="googleLogin()" class="btn btn-block" style="background:white;color:#333;border:2px solid var(--border);font-size:14px;padding:12px;border-radius:var(--radius-sm);">
+          <svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:middle;margin-right:8px;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="register.html">Sign up here</a>
+      </div>
+
+      <div style="text-align:center;margin-top:12px;">
+        <a href="admin-login.html" style="color:var(--text-muted);font-size:13px;"></a>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;">
+        <a href="index.html" style="color:var(--text-muted);font-size:13px;">← Back to Home</a>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;">
+        <button onclick="Utils.toggleDarkMode()" class="theme-toggle" id="theme-toggle" style="margin:0 auto;"><span data-icon="moon"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js?v=20260908b"></script>
+  <script src="js/utils.js?v=20260909k"></script>
+  <script src="js/auth.js?v=20260909k"></script>
+
+  <script>
+    // Redirect if already logged in
+    auth.onAuthStateChanged(async function(user) {
+      if (user) {
+        // Wait for profile
+        var maxW = 15;
+        while (!Auth.userProfile && maxW > 0) { await new Promise(function(r){setTimeout(r,200);}); maxW--; }
+        if (Auth.isAdmin()) { window.location.href = 'admin.html'; return; }
+        // Google users have emailVerified = true automatically
+        // Email/password users need to verify first
+        if (!user.emailVerified) { window.location.href = 'verify-email.html'; return; }
+        window.location.href = 'categories.html';
+      }
+    });
+
+    async function googleLogin() {
+      try {
+        var user = await Auth.loginWithGoogle();
+        if (!user) return; // redirect flow or popup closed
+        await new Promise(function(r){setTimeout(r,600);});
+        if (Auth.isAdmin && Auth.isAdmin()) { window.location.href = 'admin.html'; }
+        else { window.location.href = 'categories.html'; }
+      } catch(e) {
+        console.error(e);
+        // Auth.loginWithGoogle already shows toast
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      var email = document.getElementById('login-email').value.trim();
+      var password = document.getElementById('login-password').value;
+      var btn = document.getElementById('login-btn');
+
+      // If admin email, redirect to admin login
+      if (Auth.isAdminEmail(email)) {
+        Utils.showToast('Admin should use the Admin Login page <span data-icon="admin"></span>', 'info');
+        setTimeout(function() { window.location.href = 'admin-login.html'; }, 1500);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        await Auth.login(email, password);
+        await new Promise(function(r){setTimeout(r,1000);});
+        if (!auth.currentUser.emailVerified) { window.location.href = 'verify-email.html'; }
+        else { window.location.href = 'categories.html'; }
+      } catch (error) {
+        Utils.showToast(Auth.getErrorMessage(error.code), 'error');
+        btn.disabled = false;
+        btn.textContent = '<span data-icon="rocket"></span> Login';
+      }
+    }
+
+    async function handleForgotPassword() {
+      var email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        Utils.showToast('Enter your email first, then click "Forgot password"', 'warning');
+        return;
+      }
+      try {
+        await Auth.resetPassword(email);
+      } catch (error) {
+        Utils.showToast(Auth.getErrorMessage(error.code), 'error');
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.bindPasswordToggles) Utils.bindPasswordToggles(document);
+    });
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runHydrate() {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          var nodes = document.querySelectorAll('[data-icon]');
+          for (var i=0;i<nodes.length;i++) {
+            var n = nodes[i].getAttribute('data-icon');
+            if (n) nodes[i].innerHTML = Utils.icon(n, 18);
+          }
+        }
+      }
+      runHydrate();
+      // auth may rebuild navbar shortly after
+      setTimeout(runHydrate, 400);
+      setTimeout(runHydrate, 1200);
+    });
+  </script>
+
+  <script src="js/protect.js?v=20260909k"></script>
+
+  <script>
+    (function(){
+      function bootEye(){
+        try {
+          if (window.Utils && Utils.bindPasswordToggles) {
+            Utils.bindPasswordToggles(document);
+            return;
+          }
+        } catch(e) {}
+        // fallback pure DOM
+        var inputs = document.querySelectorAll('input[type="password"]');
+        for (var i=0;i<inputs.length;i++){
+          (function(input){
+            if (input.getAttribute('data-eye-bound')==='1') return;
+            input.setAttribute('data-eye-bound','1');
+            var wrap = input.parentElement;
+            if (!wrap || !wrap.classList.contains('password-field')) {
+              wrap = document.createElement('div');
+              wrap.className = 'password-field';
+              input.parentNode.insertBefore(wrap, input);
+              wrap.appendChild(input);
+            }
+            var btn = wrap.querySelector('.password-toggle');
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'password-toggle';
+              btn.textContent = 'Show';
+              wrap.appendChild(btn);
+            }
+            btn.type = 'button';
+            btn.textContent = 'Show';
+            btn.onclick = function(e){
+              e.preventDefault(); e.stopPropagation();
+              var show = input.type === 'password';
+              input.type = show ? 'text' : 'password';
+              btn.textContent = show ? 'Hide' : 'Show';
+              return false;
+            };
+          })(inputs[i]);
+        }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootEye);
+      else bootEye();
+      setTimeout(bootEye, 300);
+      setTimeout(bootEye, 1000);
+    })();
+  </script>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand();
+      setTimeout(runBrand, 200);
+      setTimeout(runBrand, 800);
+    });
+  </script>
+
+
+  <script>
+    function hydratePageIcons() {
+      if (!window.Utils) return;
+      if (Utils.hydrateIcons) Utils.hydrateIcons(document);
+      else if (Utils.icon) {
+        document.querySelectorAll('[data-icon]').forEach(function(el) {
+          var n = el.getAttribute('data-icon');
+          if (!n) return;
+          var parent = el.parentElement;
+          var big = el.classList.contains('feature-icon') || el.classList.contains('brand-mark') || (parent && parent.classList.contains('feature-icon'));
+          el.innerHTML = Utils.icon(n, big ? 26 : 18);
+        });
+      }
+      var theme = document.getElementById('theme-toggle');
+      if (theme && Utils.icon) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      if (Utils.applyBrandLogos) Utils.applyBrandLogos(document);
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      hydratePageIcons();
+      setTimeout(hydratePageIcons, 300);
+      setTimeout(hydratePageIcons, 1000);
+    });
+  </script>
+
+</body>
+</html>

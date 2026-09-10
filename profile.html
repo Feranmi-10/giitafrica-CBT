@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - GIIT Quiz CBT</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="css/styles.css?v=20260909p">
+  <style>
+    .profile-page { padding: 28px 0 48px; min-height: calc(100vh - 120px); }
+    .profile-wrap { max-width: 860px; margin: 0 auto; }
+    .profile-hero {
+      text-align: center;
+      padding: 36px 28px 28px !important;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::before {
+      content: '';
+      position: absolute; inset: 0 0 auto 0; height: 90px;
+      background: linear-gradient(135deg, rgba(108,99,255,.18), rgba(255,101,132,.12));
+      pointer-events: none;
+    }
+    .profile-avatar-lg {
+      width: 104px; height: 104px; border-radius: 50%;
+      margin: 12px auto 14px; object-fit: cover;
+      border: 4px solid var(--primary);
+      box-shadow: 0 10px 24px rgba(108,99,255,.25);
+      position: relative; z-index: 1;
+    }
+    .profile-avatar-fallback {
+      width: 104px; height: 104px; border-radius: 50%;
+      margin: 12px auto 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 800; color: #fff;
+      border: 4px solid rgba(255,255,255,.35);
+      position: relative; z-index: 1;
+    }
+    .profile-hero h2 { margin: 0 0 4px; position: relative; z-index: 1; }
+    .profile-hero .email { color: var(--text-muted); margin-bottom: 10px; position: relative; z-index: 1; }
+    .profile-badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; position:relative; z-index:1; }
+    .profile-stats {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+      margin-bottom: 18px;
+    }
+    .profile-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .profile-stat .num {
+      font-size: 24px; font-weight: 800; color: var(--primary); line-height: 1.1;
+    }
+    .profile-stat .lbl {
+      font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 600;
+    }
+    .profile-card { margin-bottom: 16px; padding: 20px 18px !important; }
+    .profile-card h3 {
+      display:flex; align-items:center; gap:8px;
+      margin: 0 0 14px; font-size: 16px;
+    }
+    .history-item {
+      display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .history-item:last-child { border-bottom: 0; }
+    .history-meta { min-width: 0; flex: 1; }
+    .history-meta .title { font-weight: 700; }
+    .history-meta .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .history-score { font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .avatar-upload .avatar-preview {
+      width: 88px; height: 88px; border-radius: 50%;
+      border: 2px dashed var(--border);
+      display:flex; align-items:center; justify-content:center;
+      overflow: hidden; cursor: pointer; margin: 0 auto;
+      background: rgba(108,99,255,.04);
+      pointer-events: auto !important;
+    }
+    .avatar-upload .avatar-preview:hover { border-color: var(--primary); }
+    .avatar-upload .avatar-preview img { width:100%; height:100%; object-fit:cover; display:block; }
+    .avatar-upload p { text-align:center; font-size:12px; color:var(--text-muted); margin-top:8px; }
+    .certified-badge-main {
+      display:inline-flex; align-items:center; gap:6px;
+      background: linear-gradient(135deg,#22c55e,#16a34a); color:#fff;
+      font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px;
+    }
+    .certified-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background: rgba(108,99,255,.10); color: var(--primary);
+      border: 1px solid rgba(108,99,255,.22);
+      font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px;
+    }
+    @media (max-width: 700px) {
+      .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><img src="logo.png" alt="GIIT Africa" class="brand-logo" data-brand-logo="1" style="height:32px;width:auto;display:block;"> <span>GIIT Quiz</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="categories.html"><span data-icon="book"></span> Categories</a>
+        <a href="mixed-quiz.html"><span data-icon="brain"></span> Mixed Quiz</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); hydrateAll();" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="profile-page">
+    <div class="container profile-wrap">
+      <div class="card profile-hero" id="profile-header">
+        <div class="spinner" style="margin:0 auto;"></div>
+        <p style="color:var(--text-muted);margin-top:12px;">Loading profile...</p>
+      </div>
+
+      <div class="profile-stats" id="profile-stats"></div>
+
+      <div class="card profile-card" id="quiz-history">
+        <h3><span data-icon="clipboard"></span> Quiz History</h3>
+        <div id="history-content"><div class="spinner" style="margin:0 auto;"></div></div>
+      </div>
+
+      <div class="card profile-card" id="certs-card" style="display:none;">
+        <h3><span data-icon="award"></span> My Certificates</h3>
+        <div id="certs-list"></div>
+      </div>
+
+      <div class="card profile-card" id="update-profile-card">
+        <h3><span data-icon="settings"></span> Update Profile</h3>
+        <form id="update-form">
+          <div class="avatar-upload">
+            <div class="avatar-preview" id="new-avatar-preview" role="button" tabindex="0" title="Change photo">
+              <span class="upload-icon" data-icon="camera"></span>
+            </div>
+            <p>Click to change profile picture</p>
+            <input type="file" id="new-avatar" accept="image/*" hidden>
+          </div>
+          <div class="form-group">
+            <label><span data-icon="user"></span> Display Name</label>
+            <input type="text" class="form-control" id="update-name" required autocomplete="name">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="save-profile-btn">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>GIIT Quiz CBT &copy; 2025. Built by Feranmi</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260909p"></script>
+  <script src="js/auth.js?v=20260909p"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    var newAvatarFile = null;
+
+    function hydrateAll() {
+      try {
+        if (window.Utils && Utils.hydrateIcons) Utils.hydrateIcons(document);
+        else if (window.Utils && Utils.icon) {
+          document.querySelectorAll('[data-icon]').forEach(function(el) {
+            var n = el.getAttribute('data-icon');
+            if (n) el.innerHTML = Utils.icon(n, el.classList.contains('brand-mark') ? 20 : 16);
+          });
+        }
+        var theme = document.getElementById('theme-toggle');
+        if (theme && Utils.icon) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+        if (Utils.applyBrandLogos) Utils.applyBrandLogos(document);
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      hydrateAll();
+
+      var user = await Utils.waitForAuth();
+      if (!user) {
+        await new Promise(function(r) { setTimeout(r, 400); });
+        user = auth.currentUser;
+      }
+      var maxW = 20;
+      while (!Auth.userProfile && maxW > 0) {
+        await new Promise(function(r) { setTimeout(r, 200); });
+        maxW--;
+      }
+
+      if (!auth.currentUser) {
+        Utils.showToast('Please login first', 'warning');
+        location.href = 'login.html';
+        return;
+      }
+
+      // Ensure logged-in navbar (profile dropdown / logout) is rendered
+      try { Auth.updateNavbar(); } catch (e) {}
+      hydrateAll();
+
+      // avatar picker click
+      var prev = document.getElementById('new-avatar-preview');
+      var fileInput = document.getElementById('new-avatar');
+      if (prev && fileInput) {
+        prev.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fileInput.click();
+        });
+        prev.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+        });
+        fileInput.addEventListener('change', previewNewAvatar);
+      }
+
+      var form = document.getElementById('update-form');
+      if (form) form.addEventListener('submit', handleUpdateProfile);
+
+      renderProfile();
+      loadQuizHistory();
+      loadCertifiedBadges();
+      loadCertificates();
+      setTimeout(hydrateAll, 300);
+    });
+
+    function renderProfile() {
+      var user = Auth.currentUser || auth.currentUser;
+      var profile = Auth.userProfile || {};
+      var header = document.getElementById('profile-header');
+      if (!user || !header) return;
+
+      var name = profile.displayName || user.displayName || 'Student';
+      var avatar = profile.avatar
+        ? '<img class="profile-avatar-lg" src="' + profile.avatar + '" alt="avatar">'
+        : '<div class="profile-avatar-fallback">' + Utils.getInitials(name) + '</div>';
+
+      var role = profile.role === 'admin'
+        ? '<span class="badge badge-hard"><span data-icon="admin"></span> Admin</span>'
+        : '<span class="badge badge-easy"><span data-icon="user"></span> Student</span>';
+
+      header.innerHTML =
+        avatar +
+        '<h2>' + Utils.escapeHtml(name) + '</h2>' +
+        '<div class="email">' + Utils.escapeHtml(user.email || '') + '</div>' +
+        role +
+        '<div class="profile-badges" id="certified-badges"></div>';
+
+      var nameInput = document.getElementById('update-name');
+      if (nameInput) nameInput.value = name;
+
+      // current avatar preview in form
+      var preview = document.getElementById('new-avatar-preview');
+      if (preview) {
+        if (profile.avatar) preview.innerHTML = '<img src="' + profile.avatar + '" alt="avatar">';
+        else preview.innerHTML = '<span class="upload-icon" data-icon="camera"></span>';
+      }
+
+      // stats
+      var stats = document.getElementById('profile-stats');
+      if (stats) {
+        var total = profile.totalQuizzes || 0;
+        var avg = profile.averageScore || 0;
+        var best = profile.bestScore || 0;
+        stats.innerHTML =
+          '<div class="profile-stat"><div class="num">' + total + '</div><div class="lbl">Quizzes</div></div>' +
+          '<div class="profile-stat"><div class="num">' + avg + '%</div><div class="lbl">Average</div></div>' +
+          '<div class="profile-stat"><div class="num">' + best + '%</div><div class="lbl">Best Score</div></div>' +
+          '<div class="profile-stat"><div class="num">' + Utils.escapeHtml((profile.role || 'student')) + '</div><div class="lbl">Role</div></div>';
+      }
+      hydrateAll();
+    }
+
+    async function loadQuizHistory() {
+      var box = document.getElementById('history-content');
+      if (!box || !auth.currentUser) return;
+      try {
+        var snap = await db.collection('submissions').where('userId', '==', auth.currentUser.uid).get();
+        var rows = [];
+        snap.forEach(function(d) { rows.push(d.data()); });
+        rows.sort(function(a,b) { return ((b.submittedAt && b.submittedAt.seconds) || 0) - ((a.submittedAt && a.submittedAt.seconds) || 0); });
+        if (!rows.length) {
+          box.innerHTML = '<p class="text-muted text-sm">No quiz history yet. Take a quiz to see results here.</p>';
+          return;
+        }
+        var html = '';
+        rows.slice(0, 20).forEach(function(s) {
+          var date = s.submittedAt && s.submittedAt.seconds ? new Date(s.submittedAt.seconds * 1000).toLocaleString() : 'N/A';
+          html +=
+            '<div class="history-item">' +
+              '<div class="history-meta">' +
+                '<div class="title">' + Utils.escapeHtml(s.category || 'Quiz') + '</div>' +
+                '<div class="sub">' + Utils.escapeHtml(s.lessonDay || s.type || 'quiz') + ' · ' + date + '</div>' +
+              '</div>' +
+              '<div class="history-score">' + (s.score || 0) + '/' + (s.total || 0) + ' · ' + (s.percentage || 0) + '% · ' + Utils.escapeHtml(s.grade || '') + '</div>' +
+            '</div>';
+        });
+        box.innerHTML = html;
+      } catch (e) {
+        console.error(e);
+        box.innerHTML = '<p class="text-muted text-sm">Could not load history.</p>';
+      }
+    }
+
+    async function loadCertifiedBadges() {
+      try {
+        if (!auth.currentUser) return;
+        var snap = await db.collection('certificates').where('userId', '==', auth.currentUser.uid).get();
+        var box = document.getElementById('certified-badges');
+        if (!box) return;
+        if (snap.empty) { box.innerHTML = ''; return; }
+        var html = '<span class="certified-badge-main">CERTIFIED USER</span>';
+        snap.forEach(function(d) {
+          var ct = d.data() || {};
+          html += '<span class="certified-badge">' + Utils.escapeHtml(ct.category || 'Course') + ' Certified</span>';
+        });
+        box.innerHTML = html;
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadCertificates() {
+      try {
+        if (!auth.currentUser) return;
+        var snap = await db.collection('certificates').where('userId', '==', auth.currentUser.uid).get();
+        if (snap.size === 0) return;
+        document.getElementById('certs-card').style.display = 'block';
+        var html = '';
+        snap.forEach(function(d) {
+          var ct = d.data() || {};
+          var date = ct.issuedAt && ct.issuedAt.seconds ? new Date(ct.issuedAt.seconds * 1000).toLocaleDateString() : 'N/A';
+          html +=
+            '<div class="card mb-2" style="padding:14px;">' +
+              '<div class="flex-between" style="flex-wrap:wrap;gap:10px;align-items:center;">' +
+                '<div>' +
+                  '<div style="font-weight:700;">' + Utils.escapeHtml(ct.category || 'Course') + ' Certificate</div>' +
+                  '<div class="text-sm text-muted">Grade: <strong>' + Utils.escapeHtml(ct.grade || '') + '</strong> · ' +
+                  (ct.score || 0) + '/' + (ct.total || 0) + ' (' + (ct.percentage || 0) + '%) · ' + date + '</div>' +
+                '</div>' +
+                '<a class="btn btn-primary btn-sm btn-round" href="certificate.html?id=' + encodeURIComponent(d.id) + '" target="_blank">View / Download</a>' +
+              '</div>' +
+            '</div>';
+        });
+        document.getElementById('certs-list').innerHTML = html;
+        hydrateAll();
+      } catch (e) { console.error(e); }
+    }
+
+    function previewNewAvatar(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        Utils.showToast('Image must be under 5MB', 'error');
+        return;
+      }
+      newAvatarFile = file;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('new-avatar-preview').innerHTML = '<img src="' + ev.target.result + '" alt="avatar">';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      var name = (document.getElementById('update-name').value || '').trim();
+      if (!name) {
+        Utils.showToast('Name cannot be empty', 'error');
+        return;
+      }
+      var btn = document.getElementById('save-profile-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        Utils.showLoading('Updating profile...');
+        if (newAvatarFile) {
+          if (Auth.uploadAvatar) await Auth.uploadAvatar(auth.currentUser.uid, newAvatarFile);
+          else if (Auth.processAvatar) {
+            var url = await Auth.processAvatar(auth.currentUser.uid, newAvatarFile);
+            if (url) await Auth.updateProfile({ avatar: url });
+          }
+          newAvatarFile = null;
+        }
+        await auth.currentUser.updateProfile({ displayName: name });
+        await Auth.updateProfile({ displayName: name });
+        // refresh local profile
+        try { await Auth.loadUserProfile(auth.currentUser.uid); } catch (e2) {}
+        Utils.hideLoading();
+        Utils.showToast('Profile updated', 'success');
+        renderProfile();
+        try { Auth.updateNavbar(); } catch (e3) {}
+        hydrateAll();
+      } catch (error) {
+        Utils.hideLoading();
+        Utils.showToast('Error: ' + (error.message || error), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      function runBrand() {
+        try { if (window.Utils && Utils.applyBrandLogos) Utils.applyBrandLogos(document); } catch(e) {}
+      }
+      runBrand(); setTimeout(runBrand, 300); setTimeout(runBrand, 1000);
+    });
+  </script>
+  <script src="js/protect.js?v=20260909p"></script>
+</body>
+</html>
